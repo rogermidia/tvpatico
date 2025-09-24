@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Player embed — Base</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#06b6d4;
+      --glass: rgba(255,255,255,0.04);
+      --radius:12px;
+      --gap:14px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color-scheme: dark;
+    }
+    html,body{height:100%; margin:0; background:linear-gradient(180deg,#071027 0%, #031025 100%); color:#e6eef6;}
+    .wrap{
+      max-width:1100px;
+      margin:28px auto;
+      padding:18px;
+      gap:18px;
+      display:flex;
+      flex-direction:column;
+    }
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:4px;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      width:52px;
+      height:52px;
+      border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),#fc3425);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      box-shadow: 0 6px 20px rgba(6,182,212,0.12);
+    }
+    h1{font-size:18px; margin:0;}
+    p.desc{margin:0; opacity:0.75; font-size:13px;}
+    .controls{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .btn{
+      background:var(--glass);
+      border:1px solid rgba(255,255,255,0.04);
+      padding:8px 12px;
+      border-radius:10px;
+      cursor:pointer;
+      font-size:14px;
+      backdrop-filter: blur(6px);
+    }
+    .btn:active{transform:translateY(1px)}
+    .player-card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius: var(--radius);
+      padding:12px;
+      box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+    .iframe-wrap{
+      position:relative;
+      width:100%;
+      aspect-ratio: 16/9;
+      background:#000;
+      border-radius:10px;
+      overflow:hidden;
+    }
+    iframe{
+      width:100%;
+      height:100%;
+      border:0;
+      display:block;
+    }
+    .overlay {
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      pointer-events:none;
+    }
+    .play-overlay{
+      pointer-events:auto;
+      background: rgba(0,0,0,0.35);
+      padding:10px 14px;
+      border-radius:999px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      cursor:pointer;
+      transition: transform .12s ease;
+    }
+    .play-overlay:hover{ transform: scale(1.04) }
+    .channel-list{
+      display:flex;
+      gap:8px;
+      margin-top:12px;
+      flex-wrap:wrap;
+    }
+    .channel-item{
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.04);
+      padding:6px 10px;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:13px;
+    }
+    .small{font-size:12px; opacity:0.8;}
+    footer{margin-top:8px; font-size:12px; opacity:0.6; text-align:center}
+    /* Responsividade */
+    @media (max-width:700px){
+      .brand h1{font-size:16px}
+      header{gap:8px}
+      .logo{width:44px;height:44px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="palogo.gif"></div>
+        <div>
+          <h1>Paticotv</h1>
+          <p class="desc">Teste12</p>
+        </div>
+      </div>
+
+      <div class="controls" aria-hidden="false">
+        <button class="btn" id="fullscreenBtn" title="Tela cheia">⛶ Tela cheia</button>
+        <button class="btn" id="reloadBtn" title="Recarregar iframe">↻ Recarregar</button>
+      </div>
+    </header>
+
+    <section class="player-card" aria-label="Player de canal">
+      <div class="iframe-wrap" id="iframeWrap">
+        <!-- Iframe principal: troque o src abaixo pela URL do seu canal -->
+        <iframe id="channelFrame"
+                src="video_20250924_152156.mp4"
+                allow="autoplay; fullscreen; encrypted-media"
+                loading="lazy"
+                title="Paticotv"></iframe>
+
+        <div class="overlay" aria-hidden="true">
+          <div class="play-overlay" id="toggleOverlay" role="button" aria-label="Ativar reprodução" title="Abrir / dar foco ao canal">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 3v18l15-9L5 3z" fill="currentColor"/>
+            </svg>
+            <span class="small">Paticotv</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div>
+          <div class="small">Canais rápidos</div>
+          <div class="channel-list" id="channelList">
+            <!-- itens de exemplo: clique para trocar o src -->
+            
+            <button class="channel-item" data-src="https://embedcanais.com/globonews">GloboNews</button>
+            <button class="channel-item" data-src="https://embedcanais.com/cnnbrasil">CNN</button>
+             <button class="channel-item" data-src="https://embedcanais.com/espn">Espn</button>
+            <button class="channel-item" data-src="https://embedcanais.com/sportv">sportv</button>
+      
+            <button class="channel-item" data-src="https://embedcanais.com/history2">history2</button>
+            <button class="channel-item" data-src="https://embedcanais.com/history">history</button>
+             <button class="channel-item" data-src="https://embedcanais.com/discoverychannel">Discovery</button>
+            <button class="channel-item" data-src="https://www.embedcanais.net/premiere">premiere</button>
+            <button class="channel-item" data-src="https://www.embedcanais.net/premiere-2">premiere-2</button>
+            <button class="channel-item" data-src="https://www.embedcanais.net/premiere-3">premiere-3</button>
+            <button class="channel-item" data-src="https://www.embedcanais.net/premiere-4">premiere-4</button>
+            <button class="channel-item" data-src="https://www.embedcanais.net/premiere-5">premiere-5</button>
+            <button class="channel-item" data-src="https://www.embedcanais.net/premiere-6">premiere-6</button>
+            <button class="channel-item" data-src="https://www.embedcanais.net/premiere-7">premiere-7</button>
+            <button class="channel-item" data-src="https://www.embedcanais.net/premiere-8">premiere-8</button>
+           
+          </div>
+        </div>
+
+        <div style="min-width:220px;">
+          <label class="small" for="customSrc">Colar URL do iframe / canal</label>
+          <div style="display:flex; gap:8px; margin-top:6px;">
+            <input id="customSrc" type="url" placeholder="https://embedcanais.com/exemplo" style="flex:1; padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.04); background:transparent; color:inherit;">
+            <button class="btn" id="loadBtn">Carregar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+   
+
+<script>
+  const frame = document.getElementById('channelFrame');
+  const loadBtn = document.getElementById('loadBtn');
+  const customSrc = document.getElementById('customSrc');
+  const reloadBtn = document.getElementById('reloadBtn');
+  const fullscreenBtn = document.getElementById('fullscreenBtn');
+  const toggleOverlay = document.getElementById('toggleOverlay');
+  const channelList = document.getElementById('channelList');
+
+  // Abrir / focar overlay -> foca iframe (não é possível controlar autoplay via JS por causa de políticas do navegador)
+  toggleOverlay.addEventListener('click', ()=> {
+    frame.focus();
+  });
+
+  // Carregar URL custom
+  loadBtn.addEventListener('click', ()=> {
+    const url = customSrc.value.trim();
+    if(!url) return alert('Cole a URL do iframe do canal.');
+    frame.src = url;
+  });
+
+  // Quick channel buttons
+  channelList.addEventListener('click', (e)=>{
+    const btn = e.target.closest('.channel-item');
+    if(!btn) return;
+    const src = btn.dataset.src;
+    if(src) frame.src = src;
+  });
+
+  // Recarregar iframe
+  reloadBtn.addEventListener('click', ()=> {
+    const current = frame.src;
+    // Força reload alterando temporariamente o src
+    frame.src = '';
+    setTimeout(()=> frame.src = current, 50);
+  });
+
+  // Fullscreen do wrapper (melhor UX)
+  fullscreenBtn.addEventListener('click', async ()=>{
+    const wrap = document.getElementById('iframeWrap');
+    if(!document.fullscreenElement){
+      try{
+        await wrap.requestFullscreen();
+      }catch(err){
+        alert('Não foi possível entrar em tela cheia: ' + err.message);
+      }
+    }else{
+      document.exitFullscreen();
+    }
+  });
+
+  // Tentar detectar erro de carregamento (apenas heurístico)
+  frame.addEventListener('load', ()=>{
+    // aqui você poderia inserir lógica para remover um loader, etc.
+    console.log('iframe carregado: ', frame.src);
+  });
+</script>
+</body>
+</html>
+
+ 
